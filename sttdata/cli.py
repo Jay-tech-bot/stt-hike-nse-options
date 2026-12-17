@@ -54,6 +54,13 @@ def main(argv=None) -> int:
     c.add_argument("--date", required=True, type=parse_date)
     _common(c)
 
+    pn = sub.add_parser("panel", help="build the study panel (options, underlying-day, market-day) in data/processed")
+    pn.add_argument("--pre-start", type=parse_date, default=None, help="default 2025-07-01")
+    pn.add_argument("--pre-end", type=parse_date, default=None, help="default 2026-01-31")
+    pn.add_argument("--post-start", type=parse_date, default=None, help="default 2026-04-01")
+    pn.add_argument("--post-end", type=parse_date, default=None, help="default 2026-12-16")
+    _common(pn)
+
     s = sub.add_parser("status", help="summary of what has been downloaded")
     _common(s)
 
@@ -90,6 +97,17 @@ def main(argv=None) -> int:
         print("wrote", download.fetch_vix_api(args.start, args.end, store, fetcher))
     if args.cmd == "crosscheck":
         print(download.crosscheck(args.date, fetcher).to_string(index=False))
+    if args.cmd == "panel":
+        from .panel import PanelConfig, build
+        cfg = PanelConfig(**{k: v for k, v in {"pre_start": args.pre_start, "pre_end": args.pre_end,
+                                                 "post_start": args.post_start, "post_end": args.post_end}.items()
+                             if v is not None})
+        meta = build(args.data_dir, cfg)
+        print(f"panel: {meta['days']} days, rows {meta['rows']}")
+        print(f"  IV: {meta['iv_status']}")
+        print(f"  forwards: {meta['forward_src']}")
+        if meta["no_rate_days"]:
+            print(f"  days with no T-bill rate (no IV): {len(meta['no_rate_days'])}")
     if args.cmd == "status":
         m = store.manifest()
         if m.empty:

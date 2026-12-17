@@ -50,6 +50,31 @@ with full F&O and cash bhavcopies. Its data is kept and flagged, not dropped (li
 `sttdata/calendar.py`, `SPECIAL_SESSIONS`). The 2026 Muhurat session fell on Sunday 8 Nov
 and is not downloaded, because the tool only fetches weekdays.
 
+## The study panel
+
+`python3 -m sttdata panel` builds three tables in `data/processed/` (never committed) from the
+tidy files. Period dates are settings: `--pre-start 2025-07-01 --pre-end 2026-01-31
+--post-start 2026-04-01 --post-end 2026-12-16` are the defaults; days between pre and post are
+labelled `gap`. About 4 minutes for the full window.
+
+| File | One row per | Main columns |
+|---|---|---|
+| `options_panel.csv.gz` | traded option contract per day | prices, contracts, premium and notional value, OI, dte, forward and its source, log-moneyness, r, Black-76 IV and `iv_status`, Corwin-Schultz and Abdi-Ranaldo spreads, Amihud |
+| `underlying_day.csv.gz` | index or F&O stock per day | option and futures totals, put-call ratios, cash volume and value, underlying close, front future, 30-day ATM IV, median spreads, return, 21-day realised vol, India VIX |
+| `market_day.csv.gz` | trading day | totals split index / stock, all-EQ cash value, Nifty return, realised vol and ATM IV, India VIX, r |
+| `panel_meta.json` | build | settings, row counts, IV outcomes, forward sources |
+
+Method: IV is Black-76 on the settle price, off the same-expiry future's settle when there is
+one, otherwise off the put-call-parity forward from the chain (median of the five strikes
+nearest the money with both legs traded); r = ln(1 + 91-day T-bill yield); T = calendar days
+/ 365. `iv_status` says why a row has no IV: `expiry_day`, `price_nonpos` (NSE settle 0,
+mostly 5-paise far-OTM stock options), `below_intrinsic` (stale deep-ITM settles),
+`no_forward`, `above_upper`, `at_bound`. For IV work, out-of-the-money rows near the money are
+the reliable ones. Spreads use the contract's previous regular trading day, so a contract that
+did not trade the day before has blanks; a special session is never the "previous day".
+Premium traded = NSE turnover - strike x quantity (NSE's option turnover is notional).
+Every table carries `period` and `session_type`.
+
 ## Before you rely on it: three checks on real files
 
 These scripts were built and tested on a machine that cannot reach nseindia.com or rbi.org.in,
