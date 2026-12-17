@@ -1,0 +1,47 @@
+# Downloaded data: never committed. Only the empty study folders are kept.
+data/**
+!data/raw/
+!data/processed/
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Logs and run output
+logs/
+*.log
+manifest.csv
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets*
+credentials*
+*token*
+*.secret
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Large binary outputs anywhere outside data/
+*.zip
+*.gz
+*.parquet
+*.xlsx
+*.XLSX

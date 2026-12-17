@@ -1,0 +1,5 @@
+pandas>=2.0
+requests>=2.31
+openpyxl>=3.1      # reading RBI Excel files
+# optional: pyarrow  (enables --format parquet)
+# optional: pytest   (runs the offline tests)
