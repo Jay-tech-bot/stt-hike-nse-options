@@ -40,7 +40,15 @@ from sttdata.store import load
 fo = load("fo", "2026-01-01", "2026-06-30")        # pandas DataFrame, one row per contract-day
 cm = load("cm", "2026-01-01", "2026-06-30")
 vix = pd.read_csv("data/clean/series/india_vix.csv", parse_dates=["trade_date"])
+regular = fo[fo.session_type == "regular"]          # drop flagged special sessions if needed
 ```
+
+`load()` adds a `session_type` column: `regular` for normal days, or a label for a special
+session that NSE traded on a listed holiday. The only one in the study window is
+**21 Oct 2025, `muhurat`**: Diwali Laxmi Pujan, a one-hour evening Muhurat trading session
+with full F&O and cash bhavcopies. Its data is kept and flagged, not dropped (list in
+`sttdata/calendar.py`, `SPECIAL_SESSIONS`). The 2026 Muhurat session fell on Sunday 8 Nov
+and is not downloaded, because the tool only fetches weekdays.
 
 ## Before you rely on it: three checks on real files
 

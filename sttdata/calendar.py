@@ -32,3 +32,16 @@ def load_holidays(path: str | None) -> set[dt.date]:
 def candidate_days(start: dt.date, end: dt.date, holidays: set[dt.date] | None = None):
     holidays = holidays or set()
     return [d for d in weekdays(start, end) if d not in holidays]
+
+
+# Days that traded but are not normal sessions. Data for them is kept and flagged, not dropped:
+# `store.load()` adds a `session_type` column ("regular" or the label below).
+# 21 Oct 2025 is on NSE's holiday list (Diwali Laxmi Pujan) but held the one-hour evening
+# Muhurat trading session; NSE published full F&O and cash bhavcopies for it.
+SPECIAL_SESSIONS: dict[dt.date, str] = {
+    dt.date(2025, 10, 21): "muhurat",
+}
+
+
+def session_type(d: dt.date) -> str:
+    return SPECIAL_SESSIONS.get(d, "regular")

@@ -269,3 +269,14 @@ def test_wss_rates_skips_no_auction_week():
     buf = io.BytesIO(); pd.DataFrame(rows).to_excel(buf, header=False, index=False)
     df = tbill.parse(buf.getvalue(), "5T.XLSX")
     assert list(df["auction_date"]) == [dt.date(2026, 10, 14)]
+
+
+def test_load_flags_muhurat_session(tmp_path):
+    from sttdata.store import load
+    for d in ("20251020", "20251021"):
+        p = tmp_path / "clean" / "fo" / "2025" / f"fo_{d}.csv.gz"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"trade_date": [f"{d[:4]}-{d[4:6]}-{d[6:]}"], "symbol": ["NIFTY"]}).to_csv(p, index=False)
+    df = load("fo", "2025-10-20", "2025-10-21", root=tmp_path).set_index("symbol")
+    got = dict(zip(df["trade_date"].dt.date.astype(str), df["session_type"]))
+    assert got == {"2025-10-20": "regular", "2025-10-21": "muhurat"}

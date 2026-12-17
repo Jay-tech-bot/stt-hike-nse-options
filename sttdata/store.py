@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .calendar import session_type
+
 MANIFEST_FIELDS = ["dataset", "date", "status", "format", "url", "rows", "sha256", "note", "fetched_at"]
 
 
@@ -91,4 +93,7 @@ def load(dataset: str, start: str, end: str, root: str | Path = "data") -> pd.Da
     for c in ("trade_date", "expiry"):
         if c in df.columns:
             df[c] = pd.to_datetime(df[c])
+    if "trade_date" in df.columns:
+        # flag special sessions (e.g. Diwali Muhurat trading); filter with session_type == "regular"
+        df["session_type"] = df["trade_date"].dt.date.map(session_type)
     return df
